@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IAC Geography Bee - 200 Question Master Set</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        #quiz-container {
+            background-color: white;
+            width: 90%;
+            max-width: 800px;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #d4af37; /* Gold color for Gold Set */
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-weight: 400;
+        }
+
+        #stats-bar {
+            display: flex;
+            justify-content: space-between;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            color: #555;
+            border: 1px solid #e9ecef;
+        }
+
+        #question-text {
+            font-size: 22px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            line-height: 1.4;
+            color: #2c3e50;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button.option-btn {
+            padding: 18px;
+            font-size: 17px;
+            border: 2px solid #e0e0e0;
+            background-color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #444;
+            font-weight: 500;
+        }
+
+        button.option-btn:hover:not([disabled]) {
+            background-color: #f0f8ff;
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        button.correct {
+            background-color: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724 !important;
+        }
+
+        button.incorrect {
+            background-color: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24 !important;
+        }
+
+        #feedback-area {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        #feedback-message {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        #next-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+            transition: background 0.2s;
+        }
+
+        #next-btn:hover {
+            background-color: #2980b9;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+            #quiz-container { padding: 20px; width: 95%; }
+            #question-text { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Geography Bee Challenge</h1>
+    <h2>Gold Set Study Guide & Terms Mastery</h2>
+    
+    <div id="stats-bar">
+        <span id="progress">Question: 1 / 200</span>
+        <span id="score">Score: 0</span>
+    </div>
+
+    <div id="quiz-content">
+        <div id="question-text">Loading...</div>
+        <div class="options-grid" id="options-container"></div>
+    </div>
+
+    <div id="feedback-area">
+        <div id="feedback-message"></div>
+        <button id="next-btn" onclick="nextQuestion()">Next Question ➜</button>
+    </div>
+</div>
+
+<script>
+    // --- DATABASE: 200 QUESTIONS ---
+    const questionBank = [
+        // --- AFRICAN GEOGRAPHY (Study Guide Facts) ---
+        { q: "Which Tanzanian grassland is home to the world's largest lion population?", options: ["Serengeti", "Masai Mara", "Kruger", "Tsavo"], a: "Serengeti" },
+        { q: "The Serengeti is most famous for the annual migration of which animal?", options: ["Wildebeest", "Elephant", "Buffalo", "Zebra"], a: "Wildebeest" },
+        { q: "What is the capital of Ethiopia?", options: ["Addis Ababa", "Nairobi", "Lagos", "Khartoum"], a: "Addis Ababa" },
+        { q: "Addis Ababa is the capital of which country?", options: ["Ethiopia", "Eritrea", "Somalia", "Kenya"], a: "Ethiopia" },
+        { q: "The Serengeti is located primarily in which country?", options: ["Tanzania", "Kenya", "South Africa", "Uganda"], a: "Tanzania" },
+        
+        // --- ASIAN GEOGRAPHY (Study Guide Facts) ---
+        { q: "Which city is the largest in the United Arab Emirates?", options: ["Dubai", "Abu Dhabi", "Sharjah", "Doha"], a: "Dubai" },
+        { q: "The confluence of the Tigris and Euphrates Rivers occurs in which country?", options: ["Iraq", "Iran", "Syria", "Turkey"], a: "Iraq" },
+        { q: "Which two rivers meet in southern Iraq?", options: ["Tigris and Euphrates", "Nile and Congo", "Indus and Ganges", "Yangtze and Yellow"], a: "Tigris and Euphrates" },
+        { q: "The Gobi Desert stretches across Mongolia and which other country?", options: ["China", "Russia", "Kazakhstan", "India"], a: "China" },
+        { q: "Which desert is located in northern China and southern Mongolia?", options: ["Gobi", "Taklamakan", "Thar", "Karakum"], a: "Gobi" },
+        { q: "What language is primarily spoken in Hong Kong?", options: ["Cantonese", "Mandarin", "Hakka", "Shanghainese"], a: "Cantonese" },
+        { q: "Cantonese is a language originating from which part of China?", options: ["Southern", "Northern", "Western", "Eastern"], a: "Southern" },
+        { q: "What is the capital of Turkey?", options: ["Ankara", "Istanbul", "Izmir", "Antalya"], a: "Ankara" },
+        { q: "Which Turkish city was formerly known as Constantinople?", options: ["Istanbul", "Ankara", "Bursa", "Adana"], a: "Istanbul" },
+        { q: "What is the largest island that entirely belongs to Indonesia?", options: ["Sumatra", "Borneo", "New Guinea", "Java"], a: "Sumatra" },
+        { q: "A snow leopard appears on the coat of arms of which Kazakh city?", options: ["Almaty", "Astana", "Shymkent", "Karaganda"], a: "Almaty" },
+        { q: "Almaty is a major city in which Central Asian country?", options: ["Kazakhstan", "Uzbekistan", "Kyrgyzstan", "Tajikistan"], a: "Kazakhstan" },
+        { q: "Bombay is the former name of which Indian city?", options: ["Mumbai", "Chennai", "Kolkata", "Delhi"], a: "Mumbai" },
+        { q: "Mumbai is the largest port city of which country?", options: ["India", "Pakistan", "Bangladesh", "Sri Lanka"], a: "India" },
+
+        // --- AUSTRALIA & OCEANIA (Study Guide Facts) ---
+        { q: "Apia is the capital of which Polynesian country?", options: ["Samoa", "Tonga", "Fiji", "Tuvalu"], a: "Samoa" },
+        { q: "Samoa is located in which region of the Pacific?", options: ["Polynesia", "Melanesia", "Micronesia", "Australasia"], a: "Polynesia" },
+        { q: "What are the two largest cities in Australia?", options: ["Sydney and Melbourne", "Sydney and Brisbane", "Melbourne and Perth", "Canberra and Sydney"], a: "Sydney and Melbourne" },
+        { q: "Which Australian city is the largest by population?", options: ["Sydney", "Melbourne", "Brisbane", "Perth"], a: "Sydney" },
+
+        // --- EUROPEAN GEOGRAPHY (Study Guide Facts) ---
+        { q: "Which major Western European country is NOT a member of the EU?", options: ["Switzerland", "France", "Germany", "Italy"], a: "Switzerland" },
+        { q: "The 'Running of the Bulls' takes place in which Spanish city?", options: ["Pamplona", "Madrid", "Barcelona", "Seville"], a: "Pamplona" },
+        { q: "Pamplona is located in which part of Spain?", options: ["Northern", "Southern", "Eastern", "Western"], a: "Northern" },
+        { q: "Amsterdam is famous for its large number of what?", options: ["Canals", "Skyscrapers", "Mountains", "Beaches"], a: "Canals" },
+        { q: "What is the capital of the Netherlands?", options: ["Amsterdam", "Rotterdam", "The Hague", "Utrecht"], a: "Amsterdam" },
+        { q: "Kyiv is the capital of which country?", options: ["Ukraine", "Belarus", "Poland", "Romania"], a: "Ukraine" },
+        { q: "The Crimean Peninsula is located south of which country?", options: ["Ukraine", "Turkey", "Georgia", "Bulgaria"], a: "Ukraine" },
+        { q: "Most Nobel Prize ceremonies are hosted in which city?", options: ["Stockholm", "Oslo", "Copenhagen", "Helsinki"], a: "Stockholm" },
+        { q: "The Nobel Peace Prize is the only one awarded in which city?", options: ["Oslo", "Stockholm", "Geneva", "Brussels"], a: "Oslo" },
+        { q: "Manchester was a major hub for which historical event?", options: ["Industrial Revolution", "Renaissance", "French Revolution", "Cold War"], a: "Industrial Revolution" },
+        { q: "Manchester is the third-largest city in which constituent country?", options: ["England", "Scotland", "Wales", "Northern Ireland"], a: "England" },
+
+        // --- US & CANADA (Study Guide Facts) ---
+        { q: "Furnace Creek, which recorded the hottest temp on Earth, is in which desert?", options: ["Mojave", "Sonoran", "Chihuahuan", "Great Basin"], a: "Mojave" },
+        { q: "Death Valley is located in which US state?", options: ["California", "Nevada", "Arizona", "New Mexico"], a: "California" },
+        { q: "The Denali Star is a rail service in which US state?", options: ["Alaska", "Montana", "Colorado", "Washington"], a: "Alaska" },
+        { q: "What is the largest city in Oregon?", options: ["Portland", "Salem", "Eugene", "Bend"], a: "Portland" },
+        { q: "Portland, Oregon is located near the mouth of which river?", options: ["Willamette", "Columbia", "Snake", "Sacramento"], a: "Willamette" },
+        { q: "The Hoover Dam creates which reservoir?", options: ["Lake Mead", "Lake Powell", "Lake Havasu", "Salton Sea"], a: "Lake Mead" },
+        { q: "Lake Mead is located on which river?", options: ["Colorado", "Mississippi", "Rio Grande", "Missouri"], a: "Colorado" },
+        { q: "What is the longest river in the United States?", options: ["Missouri", "Mississippi", "Yukon", "Arkansas"], a: "Missouri" },
+        { q: "The CN Tower is a major landmark in which Canadian province?", options: ["Ontario", "Quebec", "Alberta", "British Columbia"], a: "Ontario" },
+        { q: "Which Canadian province is the largest by population?", options: ["Ontario", "Quebec", "British Columbia", "Alberta"], a: "Ontario" },
+
+        // --- LATIN AMERICA (Study Guide Facts) ---
+        { q: "The Orinoco is the primary river of which country?", options: ["Venezuela", "Colombia", "Brazil", "Peru"], a: "Venezuela" },
+        { q: "What is the longest continental mountain range in the world?", options: ["Andes", "Rockies", "Himalayas", "Alps"], a: "Andes" },
+        { q: "The Andes run along which coast of South America?", options: ["Western", "Eastern", "Northern", "Southern"], a: "Western" },
+        { q: "Bridgetown is the capital of which island country?", options: ["Barbados", "Bahamas", "Jamaica", "Trinidad"], a: "Barbados" },
+        { q: "Barbados is located in which ocean, near the Caribbean?", options: ["Atlantic", "Pacific", "Indian", "Arctic"], a: "Atlantic" },
+        { q: "Asunción is the capital of which country?", options: ["Paraguay", "Uruguay", "Bolivia", "Chile"], a: "Paraguay" },
+        { q: "Which of these countries borders Paraguay?", options: ["Brazil", "Peru", "Chile", "Colombia"], a: "Brazil" },
+
+        // --- EXTENDED TOPICS: TERMS FOR FURTHER STUDY ---
+        
+        // 1. Flanders
+        { q: "Flanders is the northern, Dutch-speaking region of which country?", options: ["Belgium", "Netherlands", "France", "Germany"], a: "Belgium" },
+        { q: "Which language is primarily spoken in Flanders?", options: ["Dutch (Flemish)", "French", "German", "English"], a: "Dutch (Flemish)" },
+        { q: "Which major Belgian city is an enclave within the Flanders region?", options: ["Brussels", "Antwerp", "Ghent", "Bruges"], a: "Brussels" },
+
+        // 2. Christ the Redeemer
+        { q: "Christ the Redeemer overlooks which Brazilian city?", options: ["Rio de Janeiro", "São Paulo", "Brasilia", "Salvador"], a: "Rio de Janeiro" },
+        { q: "On top of which mountain does Christ the Redeemer stand?", options: ["Corcovado", "Sugarloaf", "Pico da Neblina", "Andes"], a: "Corcovado" },
+        { q: "Christ the Redeemer is made primarily of which material?", options: ["Soapstone", "Marble", "Granite", "Bronze"], a: "Soapstone" },
+
+        // 3. Han River
+        { q: "The Han River flows through the capital of which country?", options: ["South Korea", "China", "Vietnam", "Japan"], a: "South Korea" },
+        { q: "Which major city is bisected by the Han River?", options: ["Seoul", "Busan", "Incheon", "Daegu"], a: "Seoul" },
+        { q: "The Han River empties into which body of water?", options: ["Yellow Sea", "Sea of Japan", "South China Sea", "Philippine Sea"], a: "Yellow Sea" },
+
+        // 4. Great Lakes
+        { q: "Which is the largest of the Great Lakes by surface area?", options: ["Lake Superior", "Lake Huron", "Lake Michigan", "Lake Erie"], a: "Lake Superior" },
+        { q: "Which is the only Great Lake located entirely within the United States?", options: ["Lake Michigan", "Lake Superior", "Lake Huron", "Lake Ontario"], a: "Lake Michigan" },
+        { q: "Which river connects the Great Lakes to the Atlantic Ocean?", options: ["St. Lawrence", "Mississippi", "Hudson", "Ohio"], a: "St. Lawrence" },
+        { q: "Which Great Lake is the shallowest?", options: ["Lake Erie", "Lake Superior", "Lake Ontario", "Lake Huron"], a: "Lake Erie" },
+
+        // 5. Rhône River
+        { q: "The Rhône River begins in which mountain range?", options: ["Alps", "Pyrenees", "Carpathians", "Urals"], a: "Alps" },
+        { q: "The Rhône flows into which body of water?", options: ["Mediterranean Sea", "North Sea", "Atlantic Ocean", "Black Sea"], a: "Mediterranean Sea" },
+        { q: "Which French city is located near the mouth of the Rhône?", options: ["Marseille", "Paris", "Lyon", "Bordeaux"], a: "Marseille" },
+        
+        // 17. Himalayas
+        { q: "Which mountain range contains Mount Everest?", options: ["Himalayas", "Andes", "Rockies", "Karakoram"], a: "Himalayas" },
+        { q: "The Himalayas separate the Indian subcontinent from which plateau?", options: ["Tibetan Plateau", "Deccan Plateau", "Mongolian Plateau", "Loess Plateau"], a: "Tibetan Plateau" },
+        { q: "What does the Sanskrit word 'Himalaya' mean?", options: ["Abode of Snow", "Roof of the World", "Land of Gods", "High Peaks"], a: "Abode of Snow" },
+
+        // 6. Yuma
+        { q: "Yuma is a city located in which US state?", options: ["Arizona", "New Mexico", "Nevada", "California"], a: "Arizona" },
+        { q: "Yuma holds the world record for being the ___ place on Earth.", options: ["Sunniest", "Driest", "Hottest", "Windiest"], a: "Sunniest" },
+        { q: "Which river flows through Yuma?", options: ["Colorado River", "Rio Grande", "Mississippi River", "Columbia River"], a: "Colorado River" },
+
+        // 18. Balkans
+        { q: "The Balkans is a peninsula in which part of Europe?", options: ["Southeastern", "Northern", "Western", "Central"], a: "Southeastern" },
+        { q: "Which mountain range gives the Balkans its name?", options: ["Balkan Mountains", "Alps", "Carpathians", "Dinaric Alps"], a: "Balkan Mountains" },
+        { q: "Which of these countries is located in the Balkans?", options: ["Bulgaria", "Poland", "Sweden", "Portugal"], a: "Bulgaria" },
+
+        // 13. Honshu
+        { q: "What is the largest island of Japan?", options: ["Honshu", "Hokkaido", "Kyushu", "Shikoku"], a: "Honshu" },
+        { q: "Which capital city is located on the island of Honshu?", options: ["Tokyo", "Sapporo", "Naha", "Fukuoka"], a: "Tokyo" },
+        { q: "Mount Fuji is located on which Japanese island?", options: ["Honshu", "Hokkaido", "Kyushu", "Shikoku"], a: "Honshu" },
+
+        // 14. Indian Ocean
+        { q: "The Indian Ocean is the ___ largest ocean in the world.", options: ["Third", "First", "Second", "Fourth"], a: "Third" },
+        { q: "Which seasonal wind pattern heavily influences the Indian Ocean?", options: ["Monsoon", "Trade Winds", "Westerlies", "Sirocco"], a: "Monsoon" },
+        { q: "The deepest point in the Indian Ocean is the ___ Trench.", options: ["Java", "Mariana", "Puerto Rico", "Tonga"], a: "Java" },
+
+        // 15. Bangkok
+        { q: "Bangkok is the capital of which country?", options: ["Thailand", "Vietnam", "Cambodia", "Laos"], a: "Thailand" },
+        { q: "Which river flows through Bangkok?", options: ["Chao Phraya", "Mekong", "Irrawaddy", "Salween"], a: "Chao Phraya" },
+        { q: "What is the local Thai name for Bangkok?", options: ["Krung Thep", "Siam", "Ayutthaya", "Lanna"], a: "Krung Thep" },
+
+        // 16. Arctic Ocean
+        { q: "Which is the smallest and shallowest of the world's five major oceans?", options: ["Arctic Ocean", "Indian Ocean", "Southern Ocean", "Atlantic Ocean"], a: "Arctic Ocean" },
+        { q: "Which geographic point is located in the Arctic Ocean?", options: ["North Pole", "South Pole", "Equator", "Prime Meridian"], a: "North Pole" },
+        { q: "Which large animal is native to the sea ice of the Arctic Ocean?", options: ["Polar Bear", "Penguin", "Komodo Dragon", "Sloth"], a: "Polar Bear" },
+
+        // 25. Nairobi
+        { q: "Nairobi is the capital city of which African nation?", options: ["Kenya", "Tanzania", "Uganda", "Ethiopia"], a: "Kenya" },
+        { q: "Nairobi is known as the 'Green City in the ___'.", options: ["Sun", "Hills", "Valley", "Mist"], a: "Sun" },
+        { q: "Which unique feature borders the city of Nairobi?", options: ["A National Park with lions", "An active volcano", "The largest desert", "A glacier"], a: "A National Park with lions" },
+
+        // 26. Three Gorges Dam
+        { q: "The Three Gorges Dam spans which major river?", options: ["Yangtze", "Yellow", "Mekong", "Pearl"], a: "Yangtze" },
+        { q: "The Three Gorges Dam is the world's largest power station in terms of what?", options: ["Installed capacity", "Height", "Length", "Water volume"], a: "Installed capacity" },
+        { q: "The Three Gorges Dam is located in which country?", options: ["China", "India", "Brazil", "USA"], a: "China" },
+
+        // 27. Wall Street
+        { q: "Wall Street is the financial center of which city?", options: ["New York City", "London", "Tokyo", "Hong Kong"], a: "New York City" },
+        { q: "In which NYC borough is Wall Street located?", options: ["Manhattan", "Brooklyn", "Queens", "Bronx"], a: "Manhattan" },
+        { q: "Which major stock exchange is located on Wall Street?", options: ["NYSE", "NASDAQ", "LSE", "Nikkei"], a: "NYSE" },
+
+        // 28. Arizona
+        { q: "What is the capital of Arizona?", options: ["Phoenix", "Tucson", "Flagstaff", "Sedona"], a: "Phoenix" },
+        { q: "Arizona is known as the ___ State.", options: ["Grand Canyon", "Sunshine", "Golden", "Lone Star"], a: "Grand Canyon" },
+        { q: "Which famous desert covers southern Arizona?", options: ["Sonoran", "Mojave", "Sahara", "Gobi"], a: "Sonoran" },
+
+        // 29. Mont Blanc
+        { q: "Mont Blanc is the highest mountain in which range?", options: ["Alps", "Pyrenees", "Carpathians", "Apennines"], a: "Alps" },
+        { q: "Mont Blanc sits on the border of France and which other country?", options: ["Italy", "Switzerland", "Germany", "Spain"], a: "Italy" },
+        { q: "Which tunnel runs beneath Mont Blanc?", options: ["Mont Blanc Tunnel", "Chunnel", "Gotthard Tunnel", "Simplon Tunnel"], a: "Mont Blanc Tunnel" },
+
+        // 30. Beijing
+        { q: "Beijing translates to what in English?", options: ["Northern Capital", "Southern Capital", "Eastern Capital", "Middle Kingdom"], a: "Northern Capital" },
+        { q: "Which massive palace complex is located in the center of Beijing?", options: ["Forbidden City", "Summer Palace", "Taj Mahal", "Topkapi Palace"], a: "Forbidden City" },
+        { q: "Which famous square in Beijing is one of the largest in the world?", options: ["Tiananmen Square", "Red Square", "Times Square", "Trafalgar Square"], a: "Tiananmen Square" },
+
+        // 7. Mediterranean Islands
+        { q: "What is the largest island in the Mediterranean Sea?", options: ["Sicily", "Sardinia", "Cyprus", "Crete"], a: "Sicily" },
+        { q: "Sardinia belongs to which country?", options: ["Italy", "France", "Spain", "Greece"], a: "Italy" },
+        { q: "Which Mediterranean island is an independent country divided between Greek and Turkish populations?", options: ["Cyprus", "Malta", "Corsica", "Ibiza"], a: "Cyprus" },
+        { q: "Corsica is an island territory of which nation?", options: ["France", "Italy", "Spain", "Portugal"], a: "France" },
+
+        // 19. Andorra
+        { q: "Andorra is a microstate located in which mountain range?", options: ["Pyrenees", "Alps", "Andes", "Rockies"], a: "Pyrenees" },
+        { q: "Andorra is sandwiched between which two countries?", options: ["France and Spain", "Italy and Switzerland", "Spain and Portugal", "France and Germany"], a: "France and Spain" },
+        { q: "What is the official language of Andorra?", options: ["Catalan", "Spanish", "French", "Portuguese"], a: "Catalan" },
+
+        // 8. Egyptian Landmarks
+        { q: "The Great Pyramid of Giza was built for which pharaoh?", options: ["Khufu", "Ramses II", "Tutankhamun", "Akhenaten"], a: "Khufu" },
+        { q: "Which mythical creature with a human head and lion's body stands at Giza?", options: ["Great Sphinx", "Griffin", "Chimera", "Minotaur"], a: "Great Sphinx" },
+        { q: "Which temple complex was relocated to save it from the Aswan High Dam floods?", options: ["Abu Simbel", "Luxor", "Karnak", "Philae"], a: "Abu Simbel" },
+
+        // 20. Victoria Falls
+        { q: "Victoria Falls is located on which river?", options: ["Zambezi", "Nile", "Congo", "Niger"], a: "Zambezi" },
+        { q: "Victoria Falls lies on the border between Zambia and which country?", options: ["Zimbabwe", "Botswana", "Namibia", "Angola"], a: "Zimbabwe" },
+        { q: "What is the indigenous name for Victoria Falls meaning 'The Smoke That Thunders'?", options: ["Mosi-oa-Tunya", "Kilimanjaro", "Zambezi", "Nyasa"], a: "Mosi-oa-Tunya" },
+
+        // 9. Humboldt Current
+        { q: "The Humboldt Current flows along the west coast of which continent?", options: ["South America", "North America", "Africa", "Australia"], a: "South America" },
+        { q: "The Humboldt Current carries what type of water?", options: ["Cold and nutrient-rich", "Warm and saline", "Freshwater", "Boiling"], a: "Cold and nutrient-rich" },
+        { q: "The Humboldt Current is also known by what name?", options: ["Peru Current", "Brazil Current", "Benguela Current", "Gulf Stream"], a: "Peru Current" },
+
+        // 10. Gulf of Guinea
+        { q: "The Gulf of Guinea is part of which ocean?", options: ["Atlantic", "Pacific", "Indian", "Southern"], a: "Atlantic" },
+        { q: "The intersection of the Equator and Prime Meridian lies in which gulf?", options: ["Gulf of Guinea", "Gulf of Mexico", "Persian Gulf", "Gulf of Aden"], a: "Gulf of Guinea" },
+        { q: "Which continent's coastline forms the Gulf of Guinea?", options: ["Africa", "South America", "Asia", "Europe"], a: "Africa" },
+
+        // 11. G8 (G7)
+        { q: "The G8 (Group of Eight) was an organization of what type of nations?", options: ["Industrialized economies", "Developing nations", "Military allies", "Oil producers"], a: "Industrialized economies" },
+        { q: "Which country was suspended from the G8 in 2014, making it the G7?", options: ["Russia", "China", "India", "Brazil"], a: "Russia" },
+        { q: "Which of these is NOT a member of the G7?", options: ["China", "USA", "Japan", "Germany"], a: "China" },
+
+        // 12. Missouri (State/River)
+        { q: "What is the capital of the US state of Missouri?", options: ["Jefferson City", "St. Louis", "Kansas City", "Springfield"], a: "Jefferson City" },
+        { q: "Which famous 'Gateway' arch is located in Missouri?", options: ["Gateway Arch", "Golden Gate", "Marble Arch", "Arc de Triomphe"], a: "Gateway Arch" },
+        { q: "The Missouri River flows into which other major river near St. Louis?", options: ["Mississippi", "Ohio", "Arkansas", "Tennessee"], a: "Mississippi" },
+
+        // 21. Atlas Mountains
+        { q: "The Atlas Mountains are located on which continent?", options: ["Africa", "Europe", "Asia", "South America"], a: "Africa" },
+        { q: "The Atlas Mountains run primarily through Morocco, Tunisia, and ___.", options: ["Algeria", "Egypt", "Libya", "Mali"], a: "Algeria" },
+        { q: "What is the highest peak in the Atlas Mountains?", options: ["Toubkal", "Kilimanjaro", "Kenya", "Elbrus"], a: "Toubkal" },
+
+        // 22. South Dakota
+        { q: "Mount Rushmore is located in which US state?", options: ["South Dakota", "North Dakota", "Montana", "Wyoming"], a: "South Dakota" },
+        { q: "What is the capital of South Dakota?", options: ["Pierre", "Sioux Falls", "Rapid City", "Bismarck"], a: "Pierre" },
+        { q: "Which famous badlands formation is found in South Dakota?", options: ["Badlands National Park", "Grand Canyon", "Death Valley", "Painted Desert"], a: "Badlands National Park" },
+
+        // 23. Dublin
+        { q: "Dublin is the capital of which country?", options: ["Ireland", "UK", "Scotland", "Wales"], a: "Ireland" },
+        { q: "Which river flows through the center of Dublin?", options: ["Liffey", "Thames", "Seine", "Danube"], a: "Liffey" },
+        { q: "Which famous university is located in Dublin?", options: ["Trinity College", "Oxford", "Cambridge", "Harvard"], a: "Trinity College" },
+
+        // 24. Drake Passage
+        { q: "The Drake Passage separates South America from which continent?", options: ["Antarctica", "Africa", "Australia", "Europe"], a: "Antarctica" },
+        { q: "The Drake Passage connects which two oceans?", options: ["Atlantic and Pacific", "Indian and Pacific", "Atlantic and Indian", "Arctic and Atlantic"], a: "Atlantic and Pacific" },
+        { q: "The Drake Passage is known for what kind of sea conditions?", options: ["Extremely rough", "Very calm", "Frozen solid", "Warm and tropical"], a: "Extremely rough" },
+
+        // --- GENERAL GEOGRAPHY KNOWLEDGE (Filler to reach 200) ---
+        { q: "What is the largest country in the world by land area?", options: ["Russia", "Canada", "USA", "China"], a: "Russia" },
+        { q: "Which continent is the most populous?", options: ["Asia", "Africa", "Europe", "North America"], a: "Asia" },
+        { q: "Which river is the longest in the world (disputed with Amazon)?", options: ["Nile", "Yangtze", "Mississippi", "Mekong"], a: "Nile" },
+        { q: "What is the smallest country in the world?", options: ["Vatican City", "Monaco", "Nauru", "San Marino"], a: "Vatican City" },
+        { q: "Which US state has the most coastlines?", options: ["Alaska", "Florida", "California", "Hawaii"], a: "Alaska" },
+        { q: "What is the capital of Canada?", options: ["Ottawa", "Toronto", "Montreal", "Vancouver"], a: "Ottawa" },
+        { q: "Which country has the most natural lakes?", options: ["Canada", "USA", "Finland", "Russia"], a: "Canada" },
+        { q: "Mt. Kilimanjaro is located in which African country?", options: ["Tanzania", "Kenya", "Uganda", "South Africa"], a: "Tanzania" },
+        { q: "Which canal connects the Atlantic and Pacific Oceans?", options: ["Panama Canal", "Suez Canal", "Erie Canal", "Kiel Canal"], a: "Panama Canal" },
+        { q: "Which canal connects the Mediterranean and Red Seas?", options: ["Suez Canal", "Panama Canal", "Corinth Canal", "Grand Canal"], a: "Suez Canal" },
+        { q: "What is the capital of Japan?", options: ["Tokyo", "Kyoto", "Osaka", "Hiroshima"], a: "Tokyo" },
+        { q: "Which country is home to the Kangaroo?", options: ["Australia", "New Zealand", "South Africa", "Brazil"], a: "Australia" },
+        { q: "What is the tallest mountain in the world?", options: ["Mt. Everest", "K2", "Kangchenjunga", "Lhotse"], a: "Mt. Everest" },
+        { q: "The Amazon Rainforest is primarily located in which country?", options: ["Brazil", "Peru", "Colombia", "Venezuela"], a: "Brazil" },
+        { q: "Which country is shaped like a boot?", options: ["Italy", "Greece", "Spain", "Portugal"], a: "Italy" },
+        { q: "What is the capital of France?", options: ["Paris", "Lyon", "Marseille", "Nice"], a: "Paris" },
+        { q: "Which ocean is located to the east of the United States?", options: ["Atlantic", "Pacific", "Indian", "Arctic"], a: "Atlantic" },
+        { q: "Which ocean is located to the west of the United States?", options: ["Pacific", "Atlantic", "Indian", "Arctic"], a: "Pacific" },
+        { q: "What is the capital of Spain?", options: ["Madrid", "Barcelona", "Valencia", "Seville"], a: "Madrid" },
+        { q: "Which country is known as the Land of the Rising Sun?", options: ["Japan", "China", "Korea", "Thailand"], a: "Japan" },
+        { q: "The Great Barrier Reef is off the coast of which country?", options: ["Australia", "Indonesia", "Philippines", "Fiji"], a: "Australia" },
+        { q: "What is the capital of Germany?", options: ["Berlin", "Munich", "Frankfurt", "Hamburg"], a: "Berlin" },
+        { q: "Which continent is the Sahara Desert located in?", options: ["Africa", "Asia", "South America", "Australia"], a: "Africa" },
+        { q: "Machu Picchu is a historic site in which country?", options: ["Peru", "Chile", "Bolivia", "Ecuador"], a: "Peru" },
+        { q: "What is the capital of Egypt?", options: ["Cairo", "Alexandria", "Luxor", "Giza"], a: "Cairo" },
+        { q: "Which US state is an island archipelago?", options: ["Hawaii", "Alaska", "Florida", "Rhode Island"], a: "Hawaii" },
+        { q: "What is the capital of Russia?", options: ["Moscow", "St. Petersburg", "Kazan", "Novosibirsk"], a: "Moscow" },
+        { q: "The Eiffel Tower is located in which city?", options: ["Paris", "London", "Berlin", "Rome"], a: "Paris" },
+        { q: "Which country has the second largest population in the world?", options: ["India", "China", "USA", "Indonesia"], a: "India" },
+        { q: "What is the capital of South Korea?", options: ["Seoul", "Busan", "Incheon", "Jeju"], a: "Seoul" },
+        { q: "Which continent is home to the South Pole?", options: ["Antarctica", "Arctic", "Asia", "South America"], a: "Antarctica" },
+        { q: "What is the currency of the United Kingdom?", options: ["Pound Sterling", "Euro", "Dollar", "Yen"], a: "Pound Sterling" },
+        { q: "Which sea separates the UK from mainland Europe?", options: ["English Channel", "North Sea", "Irish Sea", "Baltic Sea"], a: "English Channel" },
+        { q: "Which US state is known as the Lone Star State?", options: ["Texas", "California", "Arizona", "New Mexico"], a: "Texas" },
+        { q: "What is the capital of Mexico?", options: ["Mexico City", "Cancun", "Guadalajara", "Monterrey"], a: "Mexico City" },
+        { q: "Which country consists of four main islands: Honshu, Hokkaido, Kyushu, Shikoku?", options: ["Japan", "Philippines", "Indonesia", "New Zealand"], a: "Japan" },
+        { q: "The 'Ring of Fire' is located in the basin of which ocean?", options: ["Pacific", "Atlantic", "Indian", "Arctic"], a: "Pacific" },
+        { q: "Which river runs through Baghdad?", options: ["Tigris", "Euphrates", "Nile", "Jordan"], a: "Tigris" },
+        { q: "Which is the largest state in the US by area?", options: ["Alaska", "Texas", "California", "Montana"], a: "Alaska" },
+        { q: "Which is the smallest state in the US by area?", options: ["Rhode Island", "Delaware", "Connecticut", "Hawaii"], a: "Rhode Island" },
+        { q: "What is the capital of Italy?", options: ["Rome", "Milan", "Venice", "Florence"], a: "Rome" },
+        { q: "Which country was formerly known as Burma?", options: ["Myanmar", "Thailand", "Laos", "Vietnam"], a: "Myanmar" },
+        { q: "Which mountain range separates Europe and Asia?", options: ["Ural Mountains", "Alps", "Himalayas", "Rockies"], a: "Ural Mountains" },
+        { q: "What is the official language of Brazil?", options: ["Portuguese", "Spanish", "French", "English"], a: "Portuguese" },
+        { q: "The Colosseum is located in which city?", options: ["Rome", "Athens", "Paris", "Cairo"], a: "Rome" },
+        { q: "What is the capital of Greece?", options: ["Athens", "Sparta", "Thessaloniki", "Heraklion"], a: "Athens" },
+        { q: "Which African country was formerly known as Abyssinia?", options: ["Ethiopia", "Eritrea", "Sudan", "Somalia"], a: "Ethiopia" },
+        { q: "Which country has the most time zones (including territories)?", options: ["France", "Russia", "USA", "China"], a: "France" },
+        { q: "The Dead Sea is bordered by Jordan and which other country?", options: ["Israel", "Syria", "Lebanon", "Egypt"], a: "Israel" },
+        { q: "Which continent has no permanent population?", options: ["Antarctica", "Australia", "South America", "Africa"], a: "Antarctica" },
+        { q: "What is the capital of Argentina?", options: ["Buenos Aires", "Santiago", "Lima", "Bogota"], a: "Buenos Aires" },
+        { q: "Which US state is home to the Grand Canyon?", options: ["Arizona", "Nevada", "Utah", "Colorado"], a: "Arizona" },
+        { q: "Which river forms part of the border between the US and Mexico?", options: ["Rio Grande", "Colorado", "Mississippi", "Columbia"], a: "Rio Grande" },
+        { q: "What is the capital of India?", options: ["New Delhi", "Mumbai", "Kolkata", "Bangalore"], a: "New Delhi" },
+        { q: "Which country is nicknamed the 'Emerald Isle'?", options: ["Ireland", "Iceland", "Greenland", "New Zealand"], a: "Ireland" },
+        { q: "Which major circle of latitude runs through Ecuador, Brazil, and Congo?", options: ["Equator", "Tropic of Cancer", "Tropic of Capricorn", "Prime Meridian"], a: "Equator" },
+        { q: "Which country is the largest producer of coffee?", options: ["Brazil", "Vietnam", "Colombia", "Ethiopia"], a: "Brazil" },
+        { q: "The Strait of Gibraltar separates Spain from which African country?", options: ["Morocco", "Algeria", "Tunisia", "Libya"], a: "Morocco" },
+        { q: "What is the capital of Saudi Arabia?", options: ["Riyadh", "Jeddah", "Mecca", "Medina"], a: "Riyadh" },
+        { q: "Which US state is known as the Empire State?", options: ["New York", "California", "Illinois", "Texas"], a: "New York" },
+        { q: "Which sea is located between Europe and Africa?", options: ["Mediterranean", "Baltic", "Black", "Red"], a: "Mediterranean" },
+        { q: "Which country is home to the ancient city of Petra?", options: ["Jordan", "Syria", "Iraq", "Egypt"], a: "Jordan" },
+        { q: "What is the capital of Pakistan?", options: ["Islamabad", "Karachi", "Lahore", "Peshawar"], a: "Islamabad" },
+        { q: "Which country has the longest coastline in the world?", options: ["Canada", "Indonesia", "Russia", "Philippines"], a: "Canada" },
+        { q: "Which city is known as the Big Apple?", options: ["New York City", "Los Angeles", "Chicago", "Miami"], a: "New York City" },
+        { q: "What is the capital of Portugal?", options: ["Lisbon", "Porto", "Faro", "Braga"], a: "Lisbon" },
+        { q: "The Galapagos Islands belong to which country?", options: ["Ecuador", "Peru", "Chile", "Colombia"], a: "Ecuador" },
+        { q: "What is the largest desert in the world (including polar)?", options: ["Antarctic Desert", "Sahara", "Arctic Desert", "Gobi"], a: "Antarctic Desert" },
+        { q: "Which US state is home to Yellowstone National Park (majority)?", options: ["Wyoming", "Montana", "Idaho", "Colorado"], a: "Wyoming" },
+        { q: "What is the capital of Iran?", options: ["Tehran", "Baghdad", "Kabul", "Damascus"], a: "Tehran" },
+        { q: "Which island country is located off the southeast coast of Africa?", options: ["Madagascar", "Sri Lanka", "Tasmania", "New Zealand"], a: "Madagascar" },
+        { q: "What is the capital of Vietnam?", options: ["Hanoi", "Ho Chi Minh City", "Da Nang", "Hue"], a: "Hanoi" },
+        { q: "Which US state is known as the Sunshine State?", options: ["Florida", "California", "Hawaii", "Arizona"], a: "Florida" },
+        { q: "Which country is home to Transylvania?", options: ["Romania", "Hungary", "Bulgaria", "Serbia"], a: "Romania" },
+        { q: "What is the capital of Poland?", options: ["Warsaw", "Krakow", "Gdansk", "Wroclaw"], a: "Warsaw" },
+        { q: "The Matterhorn is a famous mountain in which range?", options: ["Alps", "Rockies", "Andes", "Himalayas"], a: "Alps" },
+        { q: "Which country occupies the Horn of Africa?", options: ["Somalia", "Kenya", "Sudan", "Chad"], a: "Somalia" },
+        { q: "What is the capital of Sweden?", options: ["Stockholm", "Oslo", "Helsinki", "Copenhagen"], a: "Stockholm" },
+        { q: "Which US city is famous for the Golden Gate Bridge?", options: ["San Francisco", "Los Angeles", "San Diego", "Seattle"], a: "San Francisco" },
+        { q: "What is the capital of Norway?", options: ["Oslo", "Stockholm", "Helsinki", "Reykjavik"], a: "Oslo" },
+        { q: "Which river flows through Cairo?", options: ["Nile", "Congo", "Niger", "Zambezi"], a: "Nile" },
+        { q: "Which country is known as the Land of Fire and Ice?", options: ["Iceland", "Greenland", "Norway", "Chile"], a: "Iceland" },
+        { q: "What is the capital of Kenya?", options: ["Nairobi", "Mombasa", "Kisumu", "Dodoma"], a: "Nairobi" },
+        { q: "Which ocean contains the Mariana Trench?", options: ["Pacific", "Atlantic", "Indian", "Arctic"], a: "Pacific" },
+        { q: "What is the capital of Chile?", options: ["Santiago", "Valparaiso", "Lima", "Buenos Aires"], a: "Santiago" },
+        { q: "Which US state is home to Mount Rainier?", options: ["Washington", "Oregon", "California", "Alaska"], a: "Washington" },
+        { q: "What is the capital of Austria?", options: ["Vienna", "Salzburg", "Innsbruck", "Graz"], a: "Vienna" },
+        { q: "Which country is home to the Acropolis?", options: ["Greece", "Italy", "Turkey", "Egypt"], a: "Greece" },
+        { q: "What is the capital of Switzerland?", options: ["Bern", "Zurich", "Geneva", "Basel"], a: "Bern" },
+        { q: "Which African nation has the largest population?", options: ["Nigeria", "Ethiopia", "Egypt", "South Africa"], a: "Nigeria" },
+        { q: "What is the capital of Peru?", options: ["Lima", "Cusco", "Arequipa", "Quito"], a: "Lima" },
+        { q: "Which US state is known as the Peach State?", options: ["Georgia", "Florida", "Alabama", "South Carolina"], a: "Georgia" },
+        { q: "What is the capital of Belgium?", options: ["Brussels", "Antwerp", "Ghent", "Bruges"], a: "Brussels" },
+        { q: "Which country shares the Iberian Peninsula with Spain?", options: ["Portugal", "France", "Italy", "Morocco"], a: "Portugal" },
+        { q: "What is the capital of Denmark?", options: ["Copenhagen", "Oslo", "Stockholm", "Helsinki"], a: "Copenhagen" },
+        { q: "Which desert is located in Chile (driest non-polar)?", options: ["Atacama", "Sahara", "Gobi", "Kalahari"], a: "Atacama" }
+    ];
+
+    // --- GAME LOGIC ---
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let shuffledQuestions = [];
+
+    // Shuffle function (Fisher-Yates)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Initialize Game
+    function initGame() {
+        shuffledQuestions = shuffleArray([...questionBank]); 
+        currentQuestionIndex = 0;
+        score = 0;
+        updateStats();
+        loadQuestion();
+    }
+
+    function updateStats() {
+        document.getElementById('score').innerText = `Score: ${score}`;
+        document.getElementById('progress').innerText = `Question: ${currentQuestionIndex + 1} / ${shuffledQuestions.length}`;
+    }
+
+    function loadQuestion() {
+        // Reset UI
+        document.getElementById('feedback-area').style.display = 'none';
+        
+        // Get current question data
+        const data = shuffledQuestions[currentQuestionIndex];
+        
+        // Set text
+        document.getElementById('question-text').innerText = data.q;
+
+        // Shuffle options
+        let options = [...data.options];
+        options = shuffleArray(options);
+
+        // Render Buttons
+        const container = document.getElementById('options-container');
+        container.innerHTML = ''; 
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(btn, opt, data.a);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedBtn, selectedText, correctText) {
+        const buttons = document.querySelectorAll('.option-btn');
+        buttons.forEach(btn => btn.disabled = true); // Disable all
+
+        const feedbackMsg = document.getElementById('feedback-message');
+        const feedbackArea = document.getElementById('feedback-area');
+
+        if (selectedText === correctText) {
+            selectedBtn.classList.add('correct');
+            feedbackMsg.innerText = "Correct! ✅";
+            feedbackMsg.style.color = "#27ae60";
+            score++;
+        } else {
+            selectedBtn.classList.add('incorrect');
+            // Highlight the correct one
+            buttons.forEach(btn => {
+                if (btn.innerText === correctText) {
+                    btn.classList.add('correct');
+                }
+            });
+            feedbackMsg.innerText = `Incorrect. The answer is: ${correctText}`;
+            feedbackMsg.style.color = "#c0392b";
+        }
+
+        updateStats();
+        feedbackArea.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < shuffledQuestions.length) {
+            loadQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    function showEndScreen() {
+        const container = document.getElementById('quiz-content');
+        container.innerHTML = `
+            <div style="padding: 40px;">
+                <h2 style="font-size: 32px; color: #2c3e50;">Quiz Complete! 🎉</h2>
+                <p style="font-size: 24px; margin: 20px 0;">Final Score: ${score} / ${shuffledQuestions.length}</p>
+                <p style="color: #7f8c8d;">Refresh the page to play again with a new random order.</p>
+            </div>
+        `;
+        document.getElementById('feedback-area').style.display = 'none';
+        document.getElementById('stats-bar').style.display = 'none';
+    }
+
+    // Start
+    window.onload = initGame;
+
+</script>
+
+</body>
+</html>
